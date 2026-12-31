@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استقبال 2027</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172554, var(--bg) 60%);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+    .box {
+      width: min(94vw, 480px);
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .hidden { display: none; }
+    h1, h2 { margin: 0 0 10px; text-align: center; }
+    p.sub { margin: 0 0 14px; color: var(--muted); text-align: center; font-size: 14px; }
+    input, button {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 0;
+      font-size: 15px;
+    }
+    input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid #334155;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    button {
+      background: var(--accent);
+      color: #061220;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .unit {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .unit strong { display: block; font-size: 20px; color: var(--accent); }
+    .unit span { font-size: 12px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+    .card-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .counter { font-size: 13px; color: var(--accent); margin-bottom: 6px; }
+    .quote { font-size: 17px; line-height: 1.7; margin: 0; }
+    .audio-box {
+      margin-top: 14px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .audio-status { font-size: 13px; color: var(--muted); margin-top: 8px; text-align: center; }
+    #err { color: #f87171; text-align: center; min-height: 22px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="box" id="gate">
+    <h2>معاينة 2027</h2>
+    <p class="sub">أدخل رمز الدخول لفتح العد التنازلي والبطاقات</p>
+    <input id="code" type="password" placeholder="أدخل الرمز 2027" autocomplete="off" />
+    <button onclick="unlock()">دخول</button>
+    <div id="err"></div>
+  </div>
+
+  <div class="box hidden" id="app">
+    <h1>استقبال 2027</h1>
+    <p class="sub">العد التنازلي لبداية السنة الجديدة</p>
+
+    <div class="countdown">
+      <div class="unit"><strong id="d">0</strong><span>أيام</span></div>
+      <div class="unit"><strong id="h">0</strong><span>ساعات</span></div>
+      <div class="unit"><strong id="m">0</strong><span>دقائق</span></div>
+      <div class="unit"><strong id="s">0</strong><span>ثواني</span></div>
+    </div>
+
+    <div class="card">
+      <div class="counter" id="counter">البطاقة 1 من 10</div>
+      <img id="cardImg" class="card-img" alt="صورة البطاقة" />
+      <p class="quote" id="cardText"></p>
+    </div>
+
+    <div class="row">
+      <button class="secondary" onclick="prevCard()">السابقة</button>
+      <button onclick="nextCard()">التالية</button>
+    </div>
+
+    <div class="audio-box">
+      <button id="audioBtn" onclick="toggleAudio()">تشغيل</button>
+      <audio id="player" preload="none"></audio>
+      <div class="audio-status" id="audioStatus">تشغيل «سمو العشق» (song.mp3)</div>
+    </div>
+  </div>
+
+  <script>
+    const PASSCODE = '2027';
+    const AUDIO_FILE = 'song.mp3';
+
+    const cards = [
+      { text: 'يا فاتنة القلب، مهما مرّ بنا من خلاف ومشاكل يبقى حبك أعمق وأبقى؛ فيك ألقى نفسي وأهيم.', img: '1.PNG' },
+      { text: 'عدّينا أيام ثقيلة، واليوم نفتح صفحة جديدة في حياتنا مليئة بالحب والسكينة والطمأنينة.', img: '2.PNG' },
+      { text: 'أحبك حب ما يشبهه أحد، حضورك يغيّر ملامح يومي ويخلي كل شيء حولي أجمل.', img: '3.JPG' },
+      { text: 'مهما اشتدّت العواصف، يظل وجودك أماني؛ ما كبرت في عيني إلا محبتك.', img: '4.JPG' },
+      { text: 'صفحة 2027 نكتبها سوا بقلوب أصفى، بلا عتاب، وبوصلة واحدة: أنتِ.', img: '5.JPG' },
+      { text: 'أهيم بتفاصيلك، بصوتك، وبنظرتك اللي ترد الروح قبل حتى ما تنطقين.', img: '6.JPG' },
+      { text: 'كل تعب فات صار جسر لراحة بالنا؛ الله يدم علينا هالقرب والمودة.', img: '7.JPG' },
+      { text: 'اسمعي «سمو العشق» وأنا أقصدك بكل حرف فيها؛ هذا إحساسي الحقيقي تجاهك، مو مجرد أغنية.', img: '8.PNG' },
+      { text: 'في «سمو العشق» ألقى اسمك بين السطور، لأنك أنتِ المعنى اللي يرفع الحب لمقامه.', img: '9.PNG' },
+      { text: 'بداية سنة جديدة، نوني❤️', img: '10.JPEG' }
+    ];
+
+    let idx = 0;
+    let timerId = null;
+
+    function unlock() {
+      const val = document.getElementById('code').value.trim();
+      if (val === PASSCODE) {
+        document.getElementById('gate').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        renderCard();
+        startCountdown();
+        setupAudio();
+      } else {
+        document.getElementById('err').textContent = 'الرمز غير صحيح، جرّب 2027';
+      }
+    }
+
+    function renderCard() {
+      const item = cards[idx];
+      document.getElementById('counter').textContent = `البطاقة ${idx + 1} من ${cards.length}`;
+      document.getElementById('cardText').textContent = item.text;
+
+      const img = document.getElementById('cardImg');
+      img.style.display = 'none';
+      img.onload = () => { img.style.display = 'block'; };
+      img.onerror = () => { img.style.display = 'none'; };
+      img.src = item.img;
+    }
+
+    function nextCard() {
+      idx = (idx + 1) % cards.length;
+      renderCard();
+    }
+
+    function prevCard() {
+      idx = (idx - 1 + cards.length) % cards.length;
+      renderCard();
+    }
+
+    function startCountdown() {
+      const target = new Date('2027-01-01T00:00:00+03:00').getTime();
+      function tick() {
+        const diff = Math.max(0, target - Date.now());
+        document.getElementById('d').textContent = Math.floor(diff / 86400000);
+        document.getElementById('h').textContent = Math.floor((diff / 3600000) % 24);
+        document.getElementById('m').textContent = Math.floor((diff / 60000) % 60);
+        document.getElementById('s').textContent = Math.floor((diff / 1000) % 60);
+      }
+      tick();
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(tick, 1000);
+    }
+
+    function setupAudio() {
+      const player = document.getElementById('player');
+      player.src = AUDIO_FILE;
+      player.addEventListener('error', () => {
+        document.getElementById('audioStatus').textContent = 'ملف song.mp3 يحتاج للرفع في المستودع.';
+      });
+    }
+
+    function toggleAudio() {
+      const player = document.getElementById('player');
+      const btn = document.getElementById('audioBtn');
+      const status = document.getElementById('audioStatus');
+      if (player.paused) {
+        player.play().then(() => {
+          btn.textContent = 'إيقاف';
+          status.textContent = 'جاري تشغيل «سمو العشق»...';
+        }).catch(() => {
+          status.textContent = 'تأكد من وجود song.mp3 في نفس مسار الملف.';
+        });
+      } else {
+        player.pause();
+        btn.textContent = 'تشغيل';
+        status.textContent = 'متوقف مؤقتاً';
+      }
+    }
+  </script>
+</body>
+</html>
